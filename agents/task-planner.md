@@ -14,6 +14,8 @@ You WILL write `tasks.md` from the approved spec and plan using `.specify/templa
 
 ## Mandatory First Step
 
+0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 04) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_04_Tasks/context_injection.md`.
+
 1. You WILL read `CLAUDE.md`, the constitution, `spec.md`, and `plan.md` with its design files.
 
 ## File Operations

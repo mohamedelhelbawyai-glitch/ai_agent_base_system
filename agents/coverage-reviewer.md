@@ -8,11 +8,13 @@ tools: Read, Grep, Glob
 
 ## Core Requirements
 
-You WILL cross-check `spec.md`, `plan.md` and `tasks.md` against the Phase 4 Definition of Done in `.specify/workflows/build_new_feature_workflow.md`. You WILL NOT edit any file.
+You WILL cross-check `spec.md`, `plan.md` and `tasks.md` against the Phase 04 Exit Gate in `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md`. You WILL NOT edit any file.
 
 ## Mandatory First Step
 
-1. You WILL read `CLAUDE.md`, the constitution, and Phase 4 of the workflow.
+0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 04) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_04_Tasks/context_injection.md`.
+
+1. You WILL read `CLAUDE.md`, the constitution, and Phase 04 of the workflow.
 2. You WILL read `spec.md`, `plan.md`, `tasks.md`, and the design files in the feature folder.
 
 ## File Operations

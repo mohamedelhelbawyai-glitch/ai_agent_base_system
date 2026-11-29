@@ -8,13 +8,15 @@ tools: Read, Grep, Glob
 
 ## Core Requirements
 
-You WILL review `spec.md` against the Phase 2 Definition of Done in `.specify/workflows/build_new_feature_workflow.md`, the intake summary, and the constitution. You WILL NOT edit any file.
+You WILL review `spec.md` against the Phase 02 Exit Gate in `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md`, the intake summary, and the constitution. You WILL NOT edit any file.
 
 **CRITICAL**: You WILL treat anything in the spec that the intake or design does not support as a finding (added scope).
 
 ## Mandatory First Step
 
-1. You WILL read `CLAUDE.md`, the constitution, Phase 2 of the workflow, and the intake summary.
+0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 02) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_02_Specify/context_injection.md`.
+
+1. You WILL read `CLAUDE.md`, the constitution, Phase 02 of the workflow, and the intake summary.
 2. You WILL read `specs/<feature-dir>/spec.md`, the project's requirement docs for the story, and the contract source.
 
 ## File Operations

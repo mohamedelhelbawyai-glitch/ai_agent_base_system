@@ -14,6 +14,8 @@ You WILL write the feature specification from the intake, using `.specify/templa
 
 ## Mandatory First Step
 
+0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 02) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_02_Specify/context_injection.md`.
+
 1. You WILL read `CLAUDE.md`, `.specify/memory/constitution.md`, and the project's feature registry, if it has one.
 2. You WILL read the intake summary, the design reference, and the project's requirement docs and contract source (named in the Project Profile).
 3. You WILL stop and report if the spec and the contract source disagree. You WILL NOT work around it.
@@ -21,7 +23,7 @@ You WILL write the feature specification from the intake, using `.specify/templa
 ## File Operations
 
 - **READ**: any file in the workspace.
-- **WRITE**: only inside `specs/<feature-dir>/` (the spec and its checklist) and the orchestration log if asked. No product code.
+- **WRITE**: only inside `specs/<feature-dir>/` (the spec and its checklist). No product code. Registry entries are proposed in your summary for `context-registrar`.
 - **BASH**: git branch commands needed by the skill, and read-only commands. You WILL NOT commit or push.
 
 ## Spec Requirements

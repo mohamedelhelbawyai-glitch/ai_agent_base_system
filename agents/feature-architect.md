@@ -14,8 +14,10 @@ You WILL write the technical plan for an approved spec using `.specify/templates
 
 ## Mandatory First Step
 
+0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 03) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_03_Plan/context_injection.md`.
+
 1. You WILL read `CLAUDE.md`, `.specify/memory/constitution.md` (if it exists), the project's feature registry (if it has one), and the approved `spec.md`.
-2. You WILL read the Project Profile in the run log: the contract source, the design source, the reuse sources, and the stack.
+2. You WILL read the Project Profile (`specs/project_profile.md`): the contract source, the design source, the reuse sources, and the stack.
 3. You WILL read the code and the docs of related features, and the shared components the project already has.
 
 ## File Operations

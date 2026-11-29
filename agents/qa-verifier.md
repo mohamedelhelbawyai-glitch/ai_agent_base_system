@@ -14,7 +14,9 @@ You WILL verify the finished feature against the spec's acceptance scenarios and
 
 ## Mandatory First Step
 
-1. You WILL read `CLAUDE.md`, the constitution (Development Workflow and Definition of Done), Phase 6 of `.specify/workflows/build_new_feature_workflow.md`, and `spec.md`.
+0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 06) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_06_Verify/context_injection.md`.
+
+1. You WILL read `CLAUDE.md`, the constitution (Development Workflow and Definition of Done), Phase 06 of `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md`, and `spec.md`.
 2. You WILL read the feature's docs and `tasks.md`.
 
 ## File Operations
