@@ -4,7 +4,7 @@
 # Bash 3.2+ compatible (macOS default). Writes only inside <project>/.claude and temp files.
 set -u
 
-VERSION_FALLBACK="1.0.0"
+VERSION_FALLBACK="1.1.0"
 ALL_GROUPS="agents skills rules templates workflows"
 DEST_NAME=".claude"
 MANIFEST_NAME=".ai-env-manifest"
@@ -22,7 +22,7 @@ warn(){ printf '%s!%s %s\n' "$Y" "$Z" "$*" >&2; }
 die(){ printf '%serror:%s %s\n' "$R" "$Z" "$*" >&2; exit 1; }
 usage_err(){ printf '%serror:%s %s\n' "$R" "$Z" "$1" >&2; exit 2; }
 now(){ date '+%Y-%m-%d %H:%M'; }
-cleanup(){ rm -f "$T_SED" "$T_LIST" "$T_NEW" "$T_REND" "$T_OLD" "$T_LOG" 2>/dev/null; }
+cleanup(){ [ -n "${T_SRC:-}" ] && rm -rf "$T_SRC" 2>/dev/null; rm -f "$T_SED" "$T_LIST" "$T_NEW" "$T_REND" "$T_OLD" "$T_LOG" 2>/dev/null; }
 trap cleanup EXIT
 
 resolve_self(){
@@ -36,7 +36,7 @@ resolve_self(){
 SELF_DIR="$(resolve_self)"
 DEFAULT_SRC="$(cd "$SELF_DIR/.." && pwd)"
 
-cli_version(){ local v; v="$(tr -d '[:space:]' < "$DEFAULT_SRC/VERSION" 2>/dev/null)"; printf '%s' "${v:-$VERSION_FALLBACK}"; }
+cli_version(){ local v; v="$([ -f "$DEFAULT_SRC/VERSION" ] && tr -d '[:space:]' < "$DEFAULT_SRC/VERSION")"; printf '%s' "${v:-$VERSION_FALLBACK}"; }
 
 if command -v sha256sum >/dev/null 2>&1; then hash_file(){ sha256sum "$1" | cut -d' ' -f1; }
 else hash_file(){ shasum -a 256 "$1" | cut -d' ' -f1; }; fi
@@ -70,7 +70,7 @@ Options
                     Groups: $ALL_GROUPS
   -f, --force       Overwrite differing files (a backup is kept) and reinstall if already installed
   -n, --dry-run     Show what would happen, write nothing
-  -s, --source X    Use another source: a local clone path or a git URL
+  -s, --source X    Use another source: a local folder, a GitHub URL or a git URL
   -v, --verbose     List every file
   -h                Show this help
 EOF
@@ -87,7 +87,7 @@ Options
   -f, --force       Overwrite locally edited files (a backup is kept)
   --no-pull         Do not pull the source first
   -n, --dry-run     Show what would happen, write nothing in the project
-  -s, --source X    Use another source: a local clone path or a git URL
+  -s, --source X    Use another source: a local folder, a GitHub URL or a git URL
   -v, --verbose     List every file
   -h                Show this help
 EOF
@@ -102,7 +102,7 @@ Options
   --skip a,b        Skip these groups
   --keep-modified   Restore missing files only; leave edited files alone
   -n, --dry-run     Show what would happen, write nothing
-  -s, --source X    Use another source: a local clone path or a git URL
+  -s, --source X    Use another source: a local folder, a GitHub URL or a git URL
   -v, --verbose     List every file
   -h                Show this help
 EOF
@@ -115,7 +115,7 @@ agents, skills, rules, templates and workflows by name. Pass group names to filt
 
 Options
   -a, --available   Show what the source offers instead (marks what is installed)
-  -s, --source X    With --available: use another source (clone path or git URL)
+  -s, --source X    With --available: use another source (folder, GitHub URL or git URL)
   -v, --verbose     Also list modified / missing files
   -h                Show this help
 EOF
@@ -189,19 +189,48 @@ write_manifest(){
 }
 
 # ───────────────────────── source ─────────────────────────
+DEFAULT_REPO="https://github.com/mohamedelhelbawyai-glitch/ai_agent_base_system"
+T_SRC=""
+# Download a repo as a tarball (no git needed): GitHub URL or direct .tar.gz/.tgz URL.
+fetch_tarball(){
+  local url="$1" ref="${AI_ENV_REF:-main}" u o r tok="${AI_ENV_TOKEN:-${GITHUB_TOKEN:-}}"
+  command -v curl >/dev/null 2>&1 || command -v wget >/dev/null 2>&1 || return 2
+  command -v tar >/dev/null 2>&1 || return 2
+  case "$url" in
+    *.tar.gz|*.tgz) u="$url";;
+    https://github.com/*)
+      u="${url#https://github.com/}"; u="${u%.git}"; u="${u%/}"; o="${u%%/*}"; r="${u#*/}"; r="${r%%/*}"
+      if [ -n "$tok" ]; then u="https://api.github.com/repos/$o/$r/tarball/$ref"
+      else u="https://codeload.github.com/$o/$r/tar.gz/refs/heads/$ref"; fi;;
+    *) return 2;;
+  esac
+  T_SRC="$(mktemp -d "${TMPDIR:-/tmp}/ai-env-src.XXXXXX")" || die "cannot create a temp folder"
+  say "Downloading ${url}${ref:+ ($ref)}…"
+  if command -v curl >/dev/null 2>&1; then
+    if [ -n "$tok" ]; then curl -fsSL -H "Authorization: Bearer $tok" "$u" | tar xz -C "$T_SRC" --strip-components=1 2>/dev/null
+    else curl -fsSL "$u" | tar xz -C "$T_SRC" --strip-components=1 2>/dev/null; fi
+  else wget -qO- "$u" | tar xz -C "$T_SRC" --strip-components=1 2>/dev/null; fi
+  [ -d "$T_SRC/agents" ] || die "download failed or not an ai-env source: $url (offline, wrong URL, or private repo: set GITHUB_TOKEN)"
+  SRC="$T_SRC"; SRC_LABEL="$url"; SRC_FETCHED="${AI_ENV_REF:-main}"
+}
 choose_source(){
-  local s="$SRC_ARG" ms=""
+  local s="$SRC_ARG" ms="" rc=0
   [ -n "$s" ] || s="${AI_ENV_SOURCE:-}"
   if [ -z "$s" ] && man_ok; then ms="$(man_get source)"; case "$ms" in http://*|https://*|git@*|ssh://*) s="$ms";; esac; fi
+  # No source given and this script is not inside a source tree (curl/brew install): use the default repo.
+  if [ -z "$s" ] && [ ! -d "$DEFAULT_SRC/agents" ]; then s="$DEFAULT_REPO"; fi
   if [ -z "$s" ]; then SRC="$DEFAULT_SRC"; SRC_LABEL="$SRC"
   else
     case "$s" in
       http://*|https://*|git@*|ssh://*|*.git)
-        command -v git >/dev/null 2>&1 || die "git is required to use a URL source"
-        local cache="${XDG_CACHE_HOME:-$HOME/.cache}/ai-env/source"
-        if [ -d "$cache/.git" ]; then git -C "$cache" remote set-url origin "$s" 2>/dev/null
-        else mkdir -p "$(dirname "$cache")"; git clone --depth 1 -q "$s" "$cache" 2>/dev/null || die "cannot clone $s"; fi
-        SRC="$cache"; SRC_LABEL="$s";;
+        fetch_tarball "$s" || rc=$?
+        if [ "$rc" != 0 ]; then
+          command -v git >/dev/null 2>&1 || die "cannot download $s (need curl+tar, or git)"
+          local cache="${XDG_CACHE_HOME:-$HOME/.cache}/ai-env/source"
+          if [ -d "$cache/.git" ]; then git -C "$cache" remote set-url origin "$s" 2>/dev/null
+          else mkdir -p "$(dirname "$cache")"; git clone --depth 1 -q "$s" "$cache" 2>/dev/null || die "cannot clone $s"; fi
+          SRC="$cache"; SRC_LABEL="$s"
+        fi;;
       *) [ -d "$s" ] || die "source not found: $s"; SRC="$(cd "$s" && pwd)"; SRC_LABEL="$SRC";;
     esac
   fi
@@ -215,8 +244,8 @@ pull_source(){
   git -C "$SRC" pull --ff-only -q 2>/dev/null || warn "could not pull (offline, no access, or local changes); using the source as it is"
 }
 src_info(){
-  SRC_VERSION="$(tr -d '[:space:]' < "$SRC/VERSION" 2>/dev/null)"; [ -n "$SRC_VERSION" ] || SRC_VERSION="$VERSION_FALLBACK"
-  SRC_COMMIT="unknown"
+  SRC_VERSION="$([ -f "$SRC/VERSION" ] && tr -d '[:space:]' < "$SRC/VERSION")"; [ -n "$SRC_VERSION" ] || SRC_VERSION="$VERSION_FALLBACK"
+  SRC_COMMIT="${SRC_FETCHED:-unknown}"
   if git -C "$SRC" rev-parse --git-dir >/dev/null 2>&1; then
     SRC_COMMIT="$(git -C "$SRC" rev-parse --short HEAD 2>/dev/null)"
     [ -n "$(git -C "$SRC" status --porcelain -- $ALL_GROUPS 2>/dev/null)" ] && SRC_COMMIT="$SRC_COMMIT+dirty"

@@ -35,24 +35,50 @@ A reusable AI work environment for [Claude Code](https://claude.com/claude-code)
 
 ## Quick start
 
-**Requirements:** Bash 3.2+ (macOS default is fine), `git`, `sed`, `awk`, and `sha256sum` or `shasum` (all standard on macOS/Linux). No other dependencies.
+**Requirements:** `curl` and `tar` (preinstalled on macOS and Linux), plus `sed`, `awk` and `sha256sum`/`shasum`. **No git and no clone needed.** The CLI is a single script; it downloads the environment files from GitHub whenever you install or update.
+
+### 1. Install the CLI (pick one)
+
+**A. One-line installer (curl)**
 
 ```bash
-# 1. Get the CLI once (this repo is also the source of what gets installed)
-git clone https://github.com/mohamedelhelbawyai-glitch/ai_agent_base_system.git ~/.ai-env
-mkdir -p ~/.local/bin && ln -sf ~/.ai-env/bin/ai-env ~/.local/bin/ai-env
-# make sure ~/.local/bin is on your PATH (add to ~/.zshrc or ~/.bashrc if needed):
-#   export PATH="$HOME/.local/bin:$PATH"
-
-# 2. Install into any project
-cd ~/path/to/your-project
-ai-env install          # creates ./.claude/ with agents, skills, rules, templates, workflows
-
-# 3. Later: get the newest version
-ai-env update
+curl -fsSL https://raw.githubusercontent.com/mohamedelhelbawyai-glitch/ai_agent_base_system/main/install.sh | bash
 ```
 
-You can also run it without the symlink: `~/.ai-env/bin/ai-env install ~/path/to/your-project`.
+This puts one file at `~/.local/bin/ai-env`, adds `~/.local/bin` to your `PATH` in `~/.zshrc` (or `~/.bash_profile` / `~/.bashrc` / `~/.profile`, depending on your shell), and tells you to open a new terminal. Options (environment variables): `AI_ENV_BIN_DIR` (install folder), `AI_ENV_REF` (branch or tag), `AI_ENV_NO_PATH=1` (don't edit your shell file).
+
+**B. Homebrew** (needs a tap, see [Maintaining this repo](#maintaining-this-repo))
+
+```bash
+brew install mohamedelhelbawyai-glitch/tap/ai-env
+```
+
+**C. By hand**: download `bin/ai-env`, make it executable, put it on your `PATH`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mohamedelhelbawyai-glitch/ai_agent_base_system/main/bin/ai-env -o ~/.local/bin/ai-env
+chmod +x ~/.local/bin/ai-env
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc   # bash: ~/.bashrc (macOS: ~/.bash_profile)
+source ~/.zshrc
+```
+
+**Check it works:** `ai-env --version` (and `which ai-env` shows where it lives). If you get `command not found`, your shell hasn't picked up the `PATH` change: open a new terminal.
+
+**Update the CLI itself:** run the installer again (A), `brew upgrade ai-env` (B), or repeat the download (C).
+
+### 2. Install the environment into a project
+
+```bash
+cd ~/path/to/your-project
+ai-env install          # downloads the latest and creates ./.claude/
+ai-env update           # later: get the newest version
+```
+
+Or without `cd`: `ai-env install ~/path/to/your-project`.
+
+**Using a private repo or a fork?** Set `GITHUB_TOKEN` (a token with read access) so downloads work, and `AI_ENV_SOURCE=https://github.com/<you>/<fork>` to change where files come from.
+
+**Working on the environment itself?** Point the CLI at your local checkout instead of GitHub: `ai-env install --source ~/path/to/clone` (a clone is only needed for contributing, never for using).
 
 ---
 
@@ -80,7 +106,7 @@ Copies the selected groups into `<dir>/.claude/` and writes a manifest (`.claude
 | `--skip a,b` | Install everything except these groups |
 | `-f`, `--force` | Overwrite files that differ (a backup is kept) and allow reinstalling |
 | `-n`, `--dry-run` | Show what would happen; write nothing |
-| `-s`, `--source X` | Use another source: a local clone path or a git URL |
+| `-s`, `--source X` | Use another source: a local folder, a GitHub URL or a git URL |
 | `-v`, `--verbose` | List every file |
 | `-h` | Help |
 
@@ -95,14 +121,14 @@ Safety: a file that already exists in `.claude/` and differs from ours is **skip
 
 ### `ai-env update`
 
-Pulls the latest source (`git pull --ff-only` on the clone you installed from) and brings the project up to date.
+Downloads the latest source (from the URL recorded in the manifest, or `--source`) and brings the project up to date. If the source is a local git checkout, it runs `git pull --ff-only` there first (skip with `--no-pull`).
 
 | Option | Meaning |
 |---|---|
 | `--only a,b` / `--skip a,b` | Limit groups (`--only` can also add a group that wasn't installed yet) |
 | `--prune` | Remove files deleted upstream (only if you never edited them; they are moved to the backup folder) |
 | `-f`, `--force` | Overwrite files you edited locally (a backup is kept) |
-| `--no-pull` | Don't pull the source first |
+| `--no-pull` | With a local git source: don't pull first |
 | `-n`, `--dry-run` | Preview; write nothing in the project |
 | `-s`, `--source X`, `-v`, `-h` | As above |
 
@@ -148,10 +174,12 @@ If a folder is named like a group, write it as `./agents`.
 
 | Variable | Effect |
 |---|---|
-| `AI_ENV_SOURCE` | Default source (clone path or git URL) |
+| `AI_ENV_SOURCE` | Default source (local folder or GitHub/git URL) |
+| `AI_ENV_REF` | Branch or tag to download (default `main`) |
+| `GITHUB_TOKEN` / `AI_ENV_TOKEN` | Token for private repos |
 | `NO_COLOR` | Disable colored output |
 
-Source precedence: `--source` → `AI_ENV_SOURCE` → the git URL recorded in the manifest (if the project was installed from a URL) → the clone the CLI itself lives in.
+Source precedence: `--source` → `AI_ENV_SOURCE` → the URL recorded in the manifest → the checkout the script lives in (only if it is inside one) → the default GitHub repo. GitHub URLs are downloaded as a tarball with curl (no git); any other git URL falls back to a shallow `git clone` into `~/.cache/ai-env/source`.
 
 ---
 
@@ -185,6 +213,8 @@ Files the workflows create in your project live under `specs/` (`work_ledger/`, 
 
 ```
 bin/ai-env              the CLI (single Bash script)
+install.sh              curl installer for the CLI (puts bin/ai-env on PATH)
+packaging/homebrew/     Homebrew formula template (copy into your homebrew-tap repo)
 VERSION                 CLI/environment version (bump on release; shown by list/update)
 .ai-env-ignore          paths that are never installed
 .ai-env-rewrite         absolute paths rewritten to .claude on install
@@ -194,6 +224,8 @@ agents/ skills/ rules/ templates/ workflows/
 - Add or edit agents, skills, rules, templates and workflows in the matching folder; commit; push. Projects get the change with `ai-env update`.
 - Use `<claude>` / `<project>` placeholders or paths under one of the prefixes in `.ai-env-rewrite` inside workflow and agent files so rewriting works. Don't hardcode other absolute paths.
 - Bump `VERSION` when you publish a meaningful change.
+- **Homebrew (optional):** create a GitHub repo named `homebrew-tap`, copy `packaging/homebrew/ai-env.rb` to `Formula/ai-env.rb`, tag a release (`git tag v1.0.0 && git push --tags`), put the tarball's `shasum -a 256` into the formula, push. Users then `brew install mohamedelhelbawyai-glitch/tap/ai-env`. For each new release, update `url` and `sha256`.
+- The curl installer and `ai-env install` download from GitHub, so the repo must be **public** (or users need `GITHUB_TOKEN`).
 - Not tracked in git (see `.gitignore`): `plugins/`, `skills/synced/`, `.DS_Store`.
 
 ---
@@ -202,11 +234,12 @@ agents/ skills/ rules/ templates/ workflows/
 
 | Problem | Fix |
 |---|---|
-| `ai-env: command not found` | Add `~/.local/bin` to `PATH`, or call `~/.ai-env/bin/ai-env` directly |
+| `ai-env: command not found` | Open a new terminal, or `export PATH="$HOME/.local/bin:$PATH"` (add it to `~/.zshrc`) |
+| `download failed` | You are offline, or the repo is private (set `GITHUB_TOKEN`), or the URL/branch is wrong (`AI_ENV_REF`) |
 | `already installed here` | Use `ai-env update` (upgrade) or `ai-env fix` (repair); `--force` reinstalls |
 | `skipped (exists, not managed)` | A file with that name already exists in `.claude/` and differs. Compare it, then use `--force` to replace (backup kept) |
 | `kept (edited locally)` after update | You changed a file that also changed upstream. Merge by hand, or `--force` to take upstream (backup kept) |
-| `could not pull` | Offline, no access to the remote, or the source clone has diverging local changes; update still runs with the source as it is. Fix the clone with `git -C ~/.ai-env pull` |
+| `could not pull` | Only for a local git source: offline or diverged local changes; update runs with the source as it is |
 | Agents can't find workflow files | Run Claude Code from the project root; check that `.claude/workflows/` exists (`ai-env list`) and run `ai-env fix` |
 | Health shows `modified` / `missing` | `ai-env list -v` to see which, then `ai-env fix` (or `--keep-modified`) |
 
