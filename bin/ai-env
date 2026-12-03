@@ -1,0 +1,459 @@
+#!/usr/bin/env bash
+# ai-env — install and maintain the AI work environment (.claude folder) in any project.
+# Source = this repo: agents, skills, rules, templates, workflows. See README.md.
+# Bash 3.2+ compatible (macOS default). Writes only inside <project>/.claude and temp files.
+set -u
+
+VERSION_FALLBACK="1.0.0"
+ALL_GROUPS="agents skills rules templates workflows"
+DEST_NAME=".claude"
+MANIFEST_NAME=".ai-env-manifest"
+BACKUP_NAME=".ai-env-backup"
+TAB="$(printf '\t')"
+T_SED=""; T_LIST=""; T_NEW=""; T_REND=""; T_OLD=""; T_LOG=""
+
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+  B=$'\033[1m'; R=$'\033[31m'; G=$'\033[32m'; Y=$'\033[33m'; D=$'\033[2m'; Z=$'\033[0m'
+else B=""; R=""; G=""; Y=""; D=""; Z=""; fi
+
+say(){ printf '%s\n' "$*"; }
+ok(){ printf '%s✓%s %s\n' "$G" "$Z" "$*"; }
+warn(){ printf '%s!%s %s\n' "$Y" "$Z" "$*" >&2; }
+die(){ printf '%serror:%s %s\n' "$R" "$Z" "$*" >&2; exit 1; }
+usage_err(){ printf '%serror:%s %s\n' "$R" "$Z" "$1" >&2; exit 2; }
+now(){ date '+%Y-%m-%d %H:%M'; }
+cleanup(){ rm -f "$T_SED" "$T_LIST" "$T_NEW" "$T_REND" "$T_OLD" "$T_LOG" 2>/dev/null; }
+trap cleanup EXIT
+
+resolve_self(){
+  local s="$0" d
+  while [ -h "$s" ]; do
+    d="$(cd -P "$(dirname "$s")" && pwd)"; s="$(readlink "$s")"
+    case "$s" in /*) ;; *) s="$d/$s";; esac
+  done
+  cd -P "$(dirname "$s")" && pwd
+}
+SELF_DIR="$(resolve_self)"
+DEFAULT_SRC="$(cd "$SELF_DIR/.." && pwd)"
+
+cli_version(){ local v; v="$(tr -d '[:space:]' < "$DEFAULT_SRC/VERSION" 2>/dev/null)"; printf '%s' "${v:-$VERSION_FALLBACK}"; }
+
+if command -v sha256sum >/dev/null 2>&1; then hash_file(){ sha256sum "$1" | cut -d' ' -f1; }
+else hash_file(){ shasum -a 256 "$1" | cut -d' ' -f1; }; fi
+
+# ───────────────────────── help ─────────────────────────
+usage_main(){ cat <<EOF
+${B}ai-env${Z} $(cli_version) — install and maintain the AI work environment (.claude) in any project
+
+${B}Usage${Z}
+  ai-env <command> [options]
+
+${B}Commands${Z}
+  install [dir]    Copy agents, skills, rules, templates and workflows into <dir>/.claude
+  update  [dir]    Pull the latest source and bring <dir>/.claude up to date
+  fix     [dir]    Repair a broken or drifted install (restore missing / modified files)
+  list    [dir]    Show what is installed (or what is available with --available)
+  help, h          Show this help
+
+Every command except help accepts -h for its own options, e.g.  ai-env install -h
+[dir] defaults to the current folder. Other: ai-env --version
+EOF
+}
+usage_install(){ cat <<EOF
+${B}ai-env install${Z} [dir] [options]
+Copy the AI work environment into <dir>/.claude (default: current folder).
+Existing files that differ are never overwritten unless --force.
+
+Options
+  --only a,b        Install only these groups
+  --skip a,b        Install everything except these groups
+                    Groups: $ALL_GROUPS
+  -f, --force       Overwrite differing files (a backup is kept) and reinstall if already installed
+  -n, --dry-run     Show what would happen, write nothing
+  -s, --source X    Use another source: a local clone path or a git URL
+  -v, --verbose     List every file
+  -h                Show this help
+EOF
+}
+usage_update(){ cat <<EOF
+${B}ai-env update${Z} [dir] [options]
+Pull the latest source (git pull --ff-only on the source clone) and update <dir>/.claude.
+Files you edited locally are kept and reported; files removed upstream are reported.
+
+Options
+  --only a,b        Update only these groups (also adds a group not installed yet)
+  --skip a,b        Skip these groups
+  --prune           Remove files deleted upstream (only if you did not edit them; moved to backup)
+  -f, --force       Overwrite locally edited files (a backup is kept)
+  --no-pull         Do not pull the source first
+  -n, --dry-run     Show what would happen, write nothing in the project
+  -s, --source X    Use another source: a local clone path or a git URL
+  -v, --verbose     List every file
+  -h                Show this help
+EOF
+}
+usage_fix(){ cat <<EOF
+${B}ai-env fix${Z} [dir] [options]
+Repair <dir>/.claude so it matches the source again: restores deleted files, restores edited
+files (the edited copy is backed up), rebuilds a missing or corrupt manifest, restores exec bits.
+
+Options
+  --only a,b        Fix only these groups
+  --skip a,b        Skip these groups
+  --keep-modified   Restore missing files only; leave edited files alone
+  -n, --dry-run     Show what would happen, write nothing
+  -s, --source X    Use another source: a local clone path or a git URL
+  -v, --verbose     List every file
+  -h                Show this help
+EOF
+}
+usage_list(){ cat <<EOF
+${B}ai-env list${Z} [group ...] [dir] [options]
+Show what is installed in <dir>/.claude: version, health (ok / modified / missing) and the
+agents, skills, rules, templates and workflows by name. Pass group names to filter.
+(If a folder is named like a group, write it as ./agents.)
+
+Options
+  -a, --available   Show what the source offers instead (marks what is installed)
+  -s, --source X    With --available: use another source (clone path or git URL)
+  -v, --verbose     Also list modified / missing files
+  -h                Show this help
+EOF
+}
+
+# ───────────────────────── arguments ─────────────────────────
+is_group(){ case " $ALL_GROUPS " in *" $1 "*) return 0;; esac; return 1; }
+allow(){ case " $2 " in *" $CMD "*) return 0;; esac; usage_err "option $1 is not valid for '$CMD' (see: ai-env $CMD -h)"; }
+need_val(){ [ "$2" -ge 2 ] || usage_err "$1 needs a value"; }
+
+parse_args(){
+  DIR_ARG=""; DRY=0; FORCE=0; ONLY=""; SKIP=""; SRC_ARG=""; NOPULL=0; PRUNE=0; KEEP_MOD=0; VERBOSE=0; AVAIL=0; FILTER=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -h|--help) "usage_$CMD"; exit 0;;
+      -n|--dry-run) allow "$1" "install update fix"; DRY=1;;
+      -f|--force) allow "$1" "install update"; FORCE=1;;
+      -v|--verbose) VERBOSE=1;;
+      -s|--source) allow "$1" "install update fix list"; need_val "$1" $#; SRC_ARG="$2"; shift;;
+      --source=*) allow "--source" "install update fix list"; SRC_ARG="${1#*=}";;
+      --only) allow "$1" "install update fix"; need_val "$1" $#; ONLY="$2"; shift;;
+      --only=*) allow "--only" "install update fix"; ONLY="${1#*=}";;
+      --skip) allow "$1" "install update fix"; need_val "$1" $#; SKIP="$2"; shift;;
+      --skip=*) allow "--skip" "install update fix"; SKIP="${1#*=}";;
+      --no-pull) allow "$1" "update"; NOPULL=1;;
+      --prune) allow "$1" "update"; PRUNE=1;;
+      --keep-modified) allow "$1" "fix"; KEEP_MOD=1;;
+      -a|--available) allow "$1" "list"; AVAIL=1;;
+      -*) usage_err "unknown option for '$CMD': $1 (see: ai-env $CMD -h)";;
+      *) if [ "$CMD" = list ] && is_group "$1"; then FILTER="$FILTER $1"
+         elif [ -z "$DIR_ARG" ]; then DIR_ARG="$1"
+         else usage_err "unexpected argument: $1"; fi;;
+    esac
+    shift
+  done
+}
+
+resolve_target(){
+  local d="${DIR_ARG:-.}"
+  [ -d "$d" ] || die "directory not found: $d"
+  TARGET="$(cd "$d" && pwd)"; DEST="$TARGET/$DEST_NAME"; MAN="$DEST/$MANIFEST_NAME"
+}
+
+select_groups(){ # $1 = default groups
+  local base="$1" out="" g
+  [ -n "$ONLY" ] && base="${ONLY//,/ }"
+  for g in ${SKIP//,/ }; do is_group "$g" || die "unknown group: $g (valid: $ALL_GROUPS)"; done
+  for g in $base; do
+    is_group "$g" || die "unknown group: $g (valid: $ALL_GROUPS)"
+    case " ${SKIP//,/ } " in *" $g "*) continue;; esac
+    out="$out $g"
+  done
+  SELECTED="${out# }"
+  [ -n "$SELECTED" ] || die "no groups selected"
+}
+union_groups(){ local out="$1" g; for g in $2; do case " $out " in *" $g "*) ;; *) out="$out $g";; esac; done; printf '%s' "${out# }"; }
+
+# ───────────────────────── manifest ─────────────────────────
+man_get(){ [ -f "$MAN" ] && sed -n "s/^$1=//p" "$MAN" | head -1; }
+man_hash(){ [ -f "$MAN" ] || return 0; awk -F'\t' -v r="$1" 'f&&$2==r{print $1;exit} /^---$/{f=1}' "$MAN"; }
+man_ok(){ [ -f "$MAN" ] && grep -q '^---$' "$MAN"; }
+write_manifest(){
+  local tmp="$MAN.tmp"
+  {
+    echo "# ai-env manifest v1 (managed by ai-env; do not edit)"
+    echo "source=$SRC_LABEL"; echo "version=$SRC_VERSION"; echo "commit=$SRC_COMMIT"
+    echo "groups=$MAN_GROUPS"; echo "installed=$INSTALLED_AT"; echo "updated=$(now)"
+    echo "---"
+    sort -t "$TAB" -k2 "$T_NEW"
+  } > "$tmp" && mv "$tmp" "$MAN"
+}
+
+# ───────────────────────── source ─────────────────────────
+choose_source(){
+  local s="$SRC_ARG" ms=""
+  [ -n "$s" ] || s="${AI_ENV_SOURCE:-}"
+  if [ -z "$s" ] && man_ok; then ms="$(man_get source)"; case "$ms" in http://*|https://*|git@*|ssh://*) s="$ms";; esac; fi
+  if [ -z "$s" ]; then SRC="$DEFAULT_SRC"; SRC_LABEL="$SRC"
+  else
+    case "$s" in
+      http://*|https://*|git@*|ssh://*|*.git)
+        command -v git >/dev/null 2>&1 || die "git is required to use a URL source"
+        local cache="${XDG_CACHE_HOME:-$HOME/.cache}/ai-env/source"
+        if [ -d "$cache/.git" ]; then git -C "$cache" remote set-url origin "$s" 2>/dev/null
+        else mkdir -p "$(dirname "$cache")"; git clone --depth 1 -q "$s" "$cache" 2>/dev/null || die "cannot clone $s"; fi
+        SRC="$cache"; SRC_LABEL="$s";;
+      *) [ -d "$s" ] || die "source not found: $s"; SRC="$(cd "$s" && pwd)"; SRC_LABEL="$SRC";;
+    esac
+  fi
+  [ -d "$SRC/agents" ] || die "not an ai-env source (no agents/ folder): $SRC"
+}
+pull_source(){
+  [ "$NOPULL" = 1 ] && return 0
+  git -C "$SRC" rev-parse --git-dir >/dev/null 2>&1 || return 0
+  git -C "$SRC" remote get-url origin >/dev/null 2>&1 || return 0
+  say "Pulling the latest source…"
+  git -C "$SRC" pull --ff-only -q 2>/dev/null || warn "could not pull (offline, no access, or local changes); using the source as it is"
+}
+src_info(){
+  SRC_VERSION="$(tr -d '[:space:]' < "$SRC/VERSION" 2>/dev/null)"; [ -n "$SRC_VERSION" ] || SRC_VERSION="$VERSION_FALLBACK"
+  SRC_COMMIT="unknown"
+  if git -C "$SRC" rev-parse --git-dir >/dev/null 2>&1; then
+    SRC_COMMIT="$(git -C "$SRC" rev-parse --short HEAD 2>/dev/null)"
+    [ -n "$(git -C "$SRC" status --porcelain -- $ALL_GROUPS 2>/dev/null)" ] && SRC_COMMIT="$SRC_COMMIT+dirty"
+  fi
+}
+build_ignore(){ IGN="$(sed -e 's/#.*//' -e 's/[[:space:]]*$//' "$SRC/.ai-env-ignore" 2>/dev/null | grep -v '^$')"; }
+is_ignored(){
+  local rel="$1" p
+  case "$rel" in .DS_Store|*/.DS_Store|*.pyc|*/__pycache__/*|*.swp|*~) return 0;; esac
+  [ -n "${IGN:-}" ] || return 1
+  while IFS= read -r p; do case "$rel" in "$p"*) return 0;; esac; done <<< "$IGN"
+  return 1
+}
+build_rewrite(){
+  T_SED="$(mktemp "${TMPDIR:-/tmp}/ai-env-sed.XXXXXX")"
+  { [ -f "$SRC/.ai-env-rewrite" ] && cat "$SRC/.ai-env-rewrite"; printf '\n%s\n' "$SRC"; } | while IFS= read -r p; do
+    case "$p" in ''|'#'*) continue;; esac
+    p="${p%/}"; [ -n "$p" ] || continue
+    printf 's#%s#%s#g\n' "$(printf '%s' "$p" | sed 's/[][\.*^$#]/\\&/g')" "$DEST_NAME"
+  done > "$T_SED"
+}
+is_text(){ case "$1" in *.md|*.json|*.sh|*.yml|*.yaml|*.txt|*.toml|*.py|*.js|*.ts|*.xml|*.html|*.css|*.cfg|*.conf|*.mdc|*.jsonc) return 0;; esac; return 1; }
+render(){ # src dst
+  mkdir -p "$(dirname "$2")"
+  if is_text "$1" && [ -s "$T_SED" ]; then sed -f "$T_SED" "$1" > "$2"; else cp "$1" "$2"; fi
+  if [ -x "$1" ]; then chmod +x "$2"; fi
+}
+list_group_files(){
+  [ -d "$SRC/$1" ] || return 0
+  ( cd "$SRC" && find "$1" -type f -print ) | sort | while IFS= read -r rel; do is_ignored "$rel" || printf '%s\n' "$rel"; done
+}
+
+# ───────────────────────── sync engine ─────────────────────────
+logl(){ printf '%s\t%s\n' "$1" "$2" >> "$T_LOG"; }
+backup_copy(){ mkdir -p "$(dirname "$BK/$1")"; cp -p "$DEST/$1" "$BK/$1"; BACKED=1; }
+backup_move(){ mkdir -p "$(dirname "$BK/$1")"; mv "$DEST/$1" "$BK/$1"; BACKED=1; }
+
+sync_files(){
+  T_LIST="$(mktemp "${TMPDIR:-/tmp}/ai-env-list.XXXXXX")"; T_NEW="$(mktemp "${TMPDIR:-/tmp}/ai-env-new.XXXXXX")"
+  T_REND="$(mktemp "${TMPDIR:-/tmp}/ai-env-rend.XXXXXX")"; T_LOG="$(mktemp "${TMPDIR:-/tmp}/ai-env-log.XXXXXX")"
+  n_add=0; n_upd=0; n_res=0; n_ovr=0; n_keep=0; n_skip=0; n_rm=0; n_same=0; n_stale=0
+  BK="$DEST/$BACKUP_NAME/$(date +%Y%m%d-%H%M%S)"; BACKED=0
+  local g rel srcf dstf newh cur oldh act
+  for g in $SELECTED; do list_group_files "$g"; done > "$T_LIST"
+  [ -s "$T_LIST" ] || die "nothing to copy from the selected groups in $SRC"
+  if man_ok; then # keep manifest entries of groups we are not touching
+    awk -F'\t' -v sel=" $SELECTED " '/^---$/{f=1;next} f{split($2,a,"/"); if (index(sel," " a[1] " ")==0) print $0}' "$MAN" >> "$T_NEW"
+  fi
+  while IFS= read -r rel; do
+    srcf="$SRC/$rel"; dstf="$DEST/$rel"
+    render "$srcf" "$T_REND"; newh="$(hash_file "$T_REND")"
+    oldh="$(man_hash "$rel")"
+    if [ ! -e "$dstf" ]; then
+      act=add; [ -n "$oldh" ] && act=restore
+    else
+      cur="$(hash_file "$dstf")"
+      if [ "$cur" = "$newh" ]; then act=same
+      elif [ -n "$oldh" ] && [ "$cur" = "$oldh" ]; then act=update
+      elif [ -n "$oldh" ]; then
+        if [ "$FORCE" = 1 ] || { [ "$MODE" = fix ] && [ "$KEEP_MOD" != 1 ]; }; then act=overwrite; else act=keep; fi
+      else
+        if [ "$FORCE" = 1 ] || { [ "$MODE" = fix ] && [ "$KEEP_MOD" != 1 ]; }; then act=overwrite; else act=skip; fi
+      fi
+    fi
+    case "$act" in
+      same) n_same=$((n_same+1)); printf '%s\t%s\n' "$newh" "$rel" >> "$T_NEW"
+            if [ "$DRY" != 1 ] && [ -x "$srcf" ] && [ ! -x "$dstf" ]; then chmod +x "$dstf"; fi;;
+      add|restore|update|overwrite)
+        case "$act" in add) n_add=$((n_add+1));; restore) n_res=$((n_res+1));; update) n_upd=$((n_upd+1));; overwrite) n_ovr=$((n_ovr+1));; esac
+        logl "$act" "$rel"
+        if [ "$DRY" != 1 ]; then
+          [ "$act" = overwrite ] && backup_copy "$rel"
+          mkdir -p "$(dirname "$dstf")"; cp "$T_REND" "$dstf"; [ -x "$srcf" ] && chmod +x "$dstf"
+        fi
+        printf '%s\t%s\n' "$newh" "$rel" >> "$T_NEW";;
+      keep) n_keep=$((n_keep+1)); logl keep "$rel"; printf '%s\t%s\n' "$oldh" "$rel" >> "$T_NEW";;
+      skip) n_skip=$((n_skip+1)); logl skip "$rel";;
+    esac
+  done < "$T_LIST"
+  if [ "$MODE" = update ] && man_ok; then prune_stale; fi
+}
+
+prune_stale(){
+  T_OLD="$(mktemp "${TMPDIR:-/tmp}/ai-env-old.XXXXXX")"
+  awk -F'\t' '/^---$/{f=1;next} f{print $1 "\t" $2}' "$MAN" > "$T_OLD"
+  local oldh rel g dstf cur
+  while IFS="$TAB" read -r oldh rel; do
+    g="${rel%%/*}"
+    case " $SELECTED " in *" $g "*) ;; *) continue;; esac
+    grep -Fxq -- "$rel" "$T_LIST" && continue
+    dstf="$DEST/$rel"
+    [ -e "$dstf" ] || continue
+    cur="$(hash_file "$dstf")"
+    if [ "$cur" = "$oldh" ] && [ "$PRUNE" = 1 ]; then
+      n_rm=$((n_rm+1)); logl remove "$rel"
+      [ "$DRY" = 1 ] || backup_move "$rel"
+    else
+      n_stale=$((n_stale+1)); logl stale "$rel"; printf '%s\t%s\n' "$oldh" "$rel" >> "$T_NEW"
+    fi
+  done < "$T_OLD"
+}
+
+report(){
+  local act rel label show
+  if [ -s "$T_LOG" ]; then
+    [ "$DRY" = 1 ] && say "${B}Plan (dry run — nothing written)${Z}"
+    while IFS="$TAB" read -r act rel; do
+      show=1
+      if [ "$act" = add ] && [ "$VERBOSE" != 1 ] && [ "$DRY" != 1 ] && [ "$MODE" = install ]; then show=0; fi
+      if [ "$act" = update ] && [ "$VERBOSE" != 1 ] && [ "$DRY" != 1 ] && [ "$MODE" = install ]; then show=0; fi
+      [ "$show" = 1 ] || continue
+      case "$act" in
+        add) label="${G}+ add${Z}";; update) label="${G}~ update${Z}";; restore) label="${G}↺ restore${Z}";;
+        overwrite) label="${Y}! overwrite (backup kept)${Z}";; keep) label="${Y}= kept (edited locally)${Z}";;
+        skip) label="${Y}- skipped (exists, not managed; use --force)${Z}";; remove) label="${R}x removed (backup kept)${Z}";;
+        stale) label="${Y}? removed upstream, kept (use --prune)${Z}";; *) label="$act";;
+      esac
+      printf '  %s  %s\n' "$label" "$rel"
+    done < "$T_LOG"
+  fi
+  say ""
+  printf '%s added · %s updated · %s restored · %s overwritten · %s kept · %s skipped · %s removed · %s unchanged\n' \
+    "$n_add" "$n_upd" "$n_res" "$n_ovr" "$n_keep" "$n_skip" "$n_rm" "$n_same"
+  [ "$n_stale" -gt 0 ] && say "$n_stale file(s) were removed upstream and kept (see above)."
+  [ "$BACKED" = 1 ] && [ "$DRY" != 1 ] && say "Backups: $BK"
+  return 0
+}
+finish(){ [ "$DRY" = 1 ] || write_manifest; report; }
+
+# ───────────────────────── commands ─────────────────────────
+cmd_install(){
+  parse_args "$@"; resolve_target; choose_source; src_info; build_ignore; build_rewrite
+  [ "$TARGET" != "$SRC" ] || die "source and target are the same folder"
+  if man_ok && [ "$FORCE" != 1 ]; then
+    die "already installed here (version $(man_get version)). Use 'ai-env update' to upgrade, 'ai-env fix' to repair, or --force to reinstall."
+  fi
+  select_groups "$ALL_GROUPS"; MODE=install; MAN_GROUPS="$SELECTED"; INSTALLED_AT="$(now)"
+  say "${B}Installing${Z} ai-env $SRC_VERSION ($SRC_COMMIT) into $DEST"
+  say "Groups: $SELECTED"
+  [ "$DRY" = 1 ] || mkdir -p "$DEST"
+  sync_files; finish
+  if [ "$DRY" != 1 ]; then
+    ok "Installed. Next: 'ai-env list' to see it, 'ai-env update' later to upgrade."
+    say "${D}Tip: add $DEST_NAME/$BACKUP_NAME/ to your .gitignore.${Z}"
+  fi
+}
+cmd_update(){
+  parse_args "$@"; resolve_target
+  man_ok || die "ai-env is not installed in $TARGET (no manifest). Run: ai-env install"
+  choose_source; pull_source; src_info; build_ignore; build_rewrite
+  local old; old="$(man_get groups)"; select_groups "$old"
+  MODE=update; MAN_GROUPS="$(union_groups "$old" "$SELECTED")"; INSTALLED_AT="$(man_get installed)"
+  say "${B}Updating${Z} $DEST: $(man_get version) ($(man_get commit)) → $SRC_VERSION ($SRC_COMMIT)"
+  sync_files; finish
+  [ "$DRY" = 1 ] || ok "Update complete."
+}
+cmd_fix(){
+  parse_args "$@"; resolve_target
+  [ -d "$DEST" ] || die "no $DEST_NAME folder in $TARGET. Run: ai-env install"
+  choose_source; src_info; build_ignore; build_rewrite
+  local base="" g
+  if man_ok; then base="$(man_get groups)"; INSTALLED_AT="$(man_get installed)"
+  else
+    warn "manifest missing or corrupt — rebuilding it from the folders found in $DEST_NAME"
+    [ -f "$MAN" ] && [ "$DRY" != 1 ] && cp "$MAN" "$MAN.bad"
+    for g in $ALL_GROUPS; do [ -d "$DEST/$g" ] && base="$base $g"; done; base="${base# }"
+    [ -n "$base" ] || die "nothing to fix: none of ($ALL_GROUPS) found in $DEST. Run: ai-env install"
+    INSTALLED_AT="$(now)"
+  fi
+  select_groups "$base"; MODE=fix; MAN_GROUPS="$(union_groups "$base" "$SELECTED")"
+  say "${B}Checking${Z} $DEST against ai-env $SRC_VERSION ($SRC_COMMIT)"
+  sync_files; finish
+  if [ $((n_add+n_upd+n_res+n_ovr)) -eq 0 ]; then ok "No problems found."
+  elif [ "$DRY" != 1 ]; then ok "Fixed."; fi
+}
+
+names_of(){ # group; reads rel paths on stdin
+  case "$1" in
+    agents) sed -e 's#^agents/##' -e 's#/.*##' -e 's#\.md$##' | sort -u;;
+    *) sed -e "s#^$1/##" -e 's#/.*##' | sort -u;;
+  esac
+}
+print_group(){ # group, rel-list file
+  local names cnt
+  names="$(grep "^$1/" "$2" | names_of "$1")"
+  cnt="$(printf '%s\n' "$names" | grep -c .)"
+  printf '%s%s%s (%s)\n' "$B" "$1" "$Z" "$cnt"
+  [ "$cnt" -gt 0 ] && printf '%s' "$names" | tr '\n' ',' | sed 's/,$//; s/,/, /g' | fold -s -w 96 | sed 's/^/    /' && echo
+  return 0
+}
+cmd_list(){
+  parse_args "$@"; resolve_target
+  local groups="${FILTER# }"; [ -n "$groups" ] || groups="$ALL_GROUPS"
+  local tmp g
+  tmp="$(mktemp "${TMPDIR:-/tmp}/ai-env-ls.XXXXXX")"; T_LIST="$tmp"
+  if [ "$AVAIL" = 1 ]; then
+    choose_source; src_info; build_ignore
+    say "${B}Available${Z} from $SRC_LABEL — ai-env $SRC_VERSION ($SRC_COMMIT)"; say ""
+    for g in $groups; do list_group_files "$g"; done > "$tmp"
+    for g in $groups; do print_group "$g" "$tmp"; done
+    man_ok && say "${D}Installed here: $(man_get groups)${Z}"
+    return 0
+  fi
+  man_ok || { say "ai-env is not installed in $TARGET (no manifest)."; say "Run: ai-env install"; return 1; }
+  local ok_n=0 mod_n=0 miss_n=0 h rel cur mods="" miss=""
+  while IFS="$TAB" read -r h rel; do
+    [ -n "$rel" ] || continue
+    if [ ! -e "$DEST/$rel" ]; then miss_n=$((miss_n+1)); miss="$miss  - $rel\n"
+    else cur="$(hash_file "$DEST/$rel")"; if [ "$cur" = "$h" ]; then ok_n=$((ok_n+1)); else mod_n=$((mod_n+1)); mods="$mods  - $rel\n"; fi; fi
+  done < <(awk -F'\t' '/^---$/{f=1;next} f{print $1 "\t" $2}' "$MAN")
+  say "${B}ai-env${Z} installed in $DEST"
+  say "  version $(man_get version) (commit $(man_get commit)) · installed $(man_get installed) · updated $(man_get updated)"
+  say "  groups: $(man_get groups)"
+  say "  source: $(man_get source)"
+  printf '  health: %s%s ok%s · %s%s modified%s · %s%s missing%s\n' "$G" "$ok_n" "$Z" "$Y" "$mod_n" "$Z" "$R" "$miss_n" "$Z"
+  if [ "$mod_n" -gt 0 ] || [ "$miss_n" -gt 0 ]; then
+    if [ "$VERBOSE" = 1 ]; then
+      [ "$mod_n" -gt 0 ] && { say "  modified:"; printf '%b' "$mods"; }
+      [ "$miss_n" -gt 0 ] && { say "  missing:"; printf '%b' "$miss"; }
+    fi
+    say "  → run 'ai-env fix' to restore${D} (-v lists the files)${Z}"
+  fi
+  say ""
+  awk -F'\t' '/^---$/{f=1;next} f{print $2}' "$MAN" > "$tmp"
+  for g in $groups; do print_group "$g" "$tmp"; done
+}
+
+# ───────────────────────── main ─────────────────────────
+main(){
+  [ $# -gt 0 ] || { usage_main; return 0; }
+  CMD="$1"; shift
+  case "$CMD" in
+    help|h|-h|--help) case "${1:-}" in install|update|fix|list) "usage_$1";; *) usage_main;; esac;;
+    -V|--version|version) echo "ai-env $(cli_version)";;
+    install|update|fix|list) "cmd_$CMD" "$@";;
+    *) usage_err "unknown command: $CMD (try: ai-env help)";;
+  esac
+}
+main "$@"
+exit $?

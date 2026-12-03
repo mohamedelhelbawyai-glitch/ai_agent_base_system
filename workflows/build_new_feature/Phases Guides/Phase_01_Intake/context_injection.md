@@ -11,7 +11,7 @@
 | # | Context | Path / source | Priority | Read how | Why |
 |---|---|---|---|---|---|
 | C0 | Work item | `specs/work_ledger/work_items/WI-####-<slug>.md` | Must | §4 Resume point, §6, §7 | where the run stands, decisions already made |
-| C1 | Project Profile | `<project>/specs/project_profile.md` | Must | full | stack, rules, sources, commands. Expected fields: stack + versions · constitution path · rules / mistakes log · architecture, state, DI, network, storage, routing, l10n rules · design-system location · forbidden packages / patterns / skills · allowed skills · design source · contract source · spec folder naming · required docs · format / analyze / test / coverage / run commands · UI matrix · project memory location · Phase 05 expert agent |
+| C1 | Project Profile | `<project>/specs/project_profile.md` (+ `specs/project_facts.md` for versions/lists) | Must | full | stack, rules digest, components, handlers, features (produced by `project_discovery_workflow`) |
 | C2 | Workflow rules | `../../build_new_feature_workflow.md` §0, §3, §6, Phase 01 | Must | sections | guard-rails, input list |
 | C3 | User inputs | I1–I9 as quoted by the orchestrator, design links, API handoff | Must | full | the request |
 | C4 | Project agent entry | `<project>/CLAUDE.md`, `AGENTS.md` | Must (if exists) | full | project instructions |

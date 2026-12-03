@@ -1,0 +1,4 @@
+.DS_Store
+# Claude Code's own plugin cache and account-synced skills: not part of the installable environment
+plugins/
+skills/synced/

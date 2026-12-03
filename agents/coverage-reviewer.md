@@ -30,6 +30,10 @@ You WILL cross-check `spec.md`, `plan.md` and `tasks.md` against the Phase 04 Ex
 4. Each task has a path and dependencies. Dependencies have no cycle.
 5. No task is outside the spec or plan. No contradiction between the three files.
 
+## Re-review rounds
+
+If your packet says this is a re-review (round 2), check ONLY the previous findings and the lines changed to fix them. Do not re-review the whole artifact or raise new MEDIUM/LOW items. Round 2 is the last round in build_new_feature_workflow (rule R14).
+
 ## Output Format
 
 ```

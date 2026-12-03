@@ -1,0 +1,2 @@
+# Paths (relative to the repo root) that ai-env never installs. Prefix match.
+skills/synced/

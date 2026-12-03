@@ -1,0 +1,4 @@
+# Absolute paths of this repo that appear inside its files.
+# On install they are rewritten to the project-relative install folder (.claude).
+/Users/helbawy/Development/Projects/claude
+/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system

@@ -32,6 +32,10 @@ You WILL review the plan files against the Phase 03 Exit Gate in `/Users/helbawy
 6. The test, accessibility, responsive, theme and bilingual checks are stated.
 7. Open questions are listed, not decided.
 
+## Re-review rounds
+
+If your packet says this is a re-review (round 2), check ONLY the previous findings and the lines changed to fix them. Do not re-review the whole artifact or raise new MEDIUM/LOW items. Round 2 is the last round in build_new_feature_workflow (rule R14).
+
 ## Output Format
 
 ```

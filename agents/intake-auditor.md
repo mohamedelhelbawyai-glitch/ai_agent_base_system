@@ -31,6 +31,10 @@ You WILL check the collected intake against the project's intake rule (in `CLAUD
 3. Compare the story and use cases with the user's original words. Flag anything the requirements-analyst (or the orchestrator, when relaying) added.
 4. Check that overlap with existing features was noted.
 
+## Re-review rounds
+
+If your packet says this is a re-review (round 2), check ONLY the previous findings and the lines changed to fix them. Do not re-review the whole artifact or raise new MEDIUM/LOW items. Round 2 is the last round in build_new_feature_workflow (rule R14).
+
 ## Output Format
 
 ```

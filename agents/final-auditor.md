@@ -31,6 +31,10 @@ You WILL re-check the verification evidence against the Phase 06 Exit Gate in `/
 3. Differences from the design are reported or recorded in `the project's record of deliberate design differences`.
 4. Nothing was built that the spec and design do not show.
 
+## Re-review rounds
+
+If your packet says this is a re-review (round 2), check ONLY the previous findings and the lines changed to fix them. Do not re-review the whole artifact or raise new MEDIUM/LOW items. Round 2 is the last round in build_new_feature_workflow (rule R14).
+
 ## Output Format
 
 ```

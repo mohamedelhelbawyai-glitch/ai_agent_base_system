@@ -41,6 +41,10 @@ If there is no standard to review against, you WILL say so in the report. You WI
 - You WILL NOT report a guess as a fact. Mark it `PLAUSIBLE` and say what to check.
 - You WILL NOT praise or pad. If there are no findings, say "none".
 
+## Re-review rounds
+
+If your packet says this is a re-review (round 2), check ONLY the previous findings and the lines changed to fix them. Do not re-review the whole artifact or raise new MEDIUM/LOW items. Round 2 is the last round in build_new_feature_workflow (rule R14).
+
 ## Output Format
 
 ```

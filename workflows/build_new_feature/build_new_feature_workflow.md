@@ -56,7 +56,7 @@ Drives a Spec-Driven Development cycle (`specify → clarify → plan → tasks 
 | # | Input | Required? | Source | Format / location | Validation |
 |---|---|---|---|---|---|
 | WI | Work item | Yes | created / resumed in Phase 00 (§0.2) | `<project>/specs/work_ledger/work_items/WI-####-<slug>.md` | Exists; status `Initiated` or `In Progress` |
-| I0 | Project Profile | Yes | Project Discovery workflow (separate) | `<project>/specs/project_profile.md` | Exists; stack, rules, commands, Phase 05 expert filled. Missing or stale → stop, ask user to run Project Discovery |
+| I0 | Project Profile | Yes | `<claude>/workflows/project_discovery/project_discovery_workflow.md` | `<project>/specs/project_profile.md` + `specs/project_facts.md` | Exists; §2 Rules Digest and §15 Quality & Commands filled. Missing → stop, ask user to run Project Discovery. Code contradicts it → ask user to run it in refresh mode |
 | I1 | User story / feature request | Yes | user | text, in the user's words | Who, what, why are stated |
 | I2 | Use cases | Yes | user | list | Each has a trigger and an expected result |
 | I3 | Backend need (yes / no) | Yes | user | yes/no | If yes → I4 is required |
@@ -128,6 +128,7 @@ Drives a Spec-Driven Development cycle (`specify → clarify → plan → tasks 
 | R10 | Report honestly: failing tests, skipped steps, and unverified behaviour are stated plainly. | Trust. | Correct the report. |
 | R11 | Only `context-registrar` writes shared registries (work item, ledger summary, catalogs, feature context, memory); other agents return proposed entries. | One writer, no conflicts. | Reconcile and rewrite. |
 | R13 | Record every event in the work item as it happens: phase start/end, reviewer verdict, context loaded, file produced, agent decision, user answer, blocker. Agents report these in their replies. | Traceability and resume. | Back-fill before continuing. |
+| R14 | **Loop limits.** Every review loop (intake, spec, plan, tasks, code review, verify audit) runs **at most 2 rounds**: review → fix → re-review. The re-review checks **only the previous findings and the lines changed to fix them**, not the whole artifact again. Only CRITICAL/HIGH findings trigger a fix round; MEDIUM/LOW are recorded in the work item and passed on. Still failing after round 2 → stop; the orchestrator shows the user the open findings and asks: accept with known issues · one extra round · rework the phase. Fix-and-rerun loops on commands (format/analyze/test) stop after **3 attempts** per check, then escalate the same way. Clarify questions stay one batch of ≤5. | Bounded cost and time; no endless ping-pong between agents. | Stop at the limit; ask the user. |
 | R12 | The orchestrator does no phase work and writes no file (§0.7). | Separation of coordination and work. | Hand the work to the right agent. |
 
 ## 7. Tools
@@ -212,7 +213,7 @@ Every phase's *Context Registry* step is executed by `context-registrar` from th
 5. Analyst returns missing required inputs and unanswered optional ones as **one** batched question list → orchestrator relays to the user → relays answers back.
 6. Analyst runs the reuse scan: shared state/models/components, handlers/utilities, prior `specs/*` in the same area, feature catalog, API catalog, project memory. Records overlaps.
 7. Analyst classifies: UI-only / business-logic / shared module; lists touchpoints (routes, settings, persistence, network, permissions, notifications…).
-8. Analyst writes the intake summary; orchestrator sends it to `intake-auditor`; findings go back to the analyst until `PASS`.
+8. Analyst writes the intake summary; orchestrator sends it to `intake-auditor`; findings go back to the analyst; loop limited by R14.
 9. Orchestrator mode: orchestrator presents the agent roster for the run (§9) and its cost note to the user; gets one approval.
 10. `context-registrar` runs the Context Registry guide; phase → `DONE`.
 
@@ -247,7 +248,7 @@ Every phase's *Context Registry* step is executed by `context-registrar` from th
 4. Mark own design decisions; mark unknowns `[NEEDS CLARIFICATION]`.
 5. Run `speckit-clarify` if markers remain (≤5 questions, returned as one batch; orchestrator relays to the user).
 6. Generate `checklists/requirements.md`; fix failures.
-7. Reviewer loop with `spec-reviewer` until `PASS`.
+7. Reviewer loop with `spec-reviewer` (R14 limits).
 8. **User checkpoint:** orchestrator presents spec summary + own decisions + open questions; wait for approval.
 9. `context-registrar` runs the Context Registry guide from the author's proposed entries.
 
@@ -281,7 +282,7 @@ Every phase's *Context Registry* step is executed by `context-registrar` from th
 2. Write `plan.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`.
 3. `plan.md` must contain: **Constitution Check** (each principle pass / justified exception, rejected simpler option in Complexity Tracking) · **Structure decision** with reuse evidence · **State decision** with reason · **Contracts** for each state holder, repository and UI surface · **New tokens/keys** (design tokens, routes, persistence keys, endpoints, env vars, translation keys with every language) · **Platform impact** (permissions, manifest/plist, background, notifications, Firebase…) · **Test plan** · **New dependencies** with reason.
 4. Models from the contract source only.
-5. Reviewer loop with `plan-reviewer` until `PASS`.
+5. Reviewer loop with `plan-reviewer` (R14 limits).
 6. **User checkpoint:** orchestrator presents plan summary, exceptions, any new dependency / permission / backend change (R5); wait for approval.
 7. `context-registrar` runs the Context Registry guide (creates `feature_context.md`, catalog entry `planned → in_progress`).
 
@@ -314,7 +315,7 @@ Every phase's *Context Registry* step is executed by `context-registrar` from th
 1. Run the Context Injection guide.
 2. Write `tasks.md`: Setup (folders, keys, routes, tokens, translations) → Foundational (models/entities, repository, state, wiring) → one phase per user story by priority → Polish (format, analyze, UI-matrix sweep, docs, registry).
 3. Format: `- [ ] T### [P?] [US#] description — exact repo-relative path`; test tasks before (or with) their target; `[P]` only for different files with no open dependency.
-4. Run `speckit-analyze` (if Spec Kit) and `coverage-reviewer`; fix every CRITICAL/HIGH in spec/plan/tasks.
+4. Run `speckit-analyze` (if Spec Kit) and `coverage-reviewer`; fix every CRITICAL/HIGH in spec/plan/tasks (R14 limits).
 5. `context-registrar` runs the Context Registry guide from the author's proposed entries.
 
 **Outcomes:** `<feature-dir>/tasks.md`; coverage matrix (requirement/scenario ID → task IDs) in the work item §8.
@@ -344,8 +345,8 @@ Every phase's *Context Registry* step is executed by `context-registrar` from th
 **Steps**
 1. Run the Context Injection guide (per story, not once).
 2. For each task: read the sibling module and the files to edit first → implement in order tokens/keys/routes → models → repository → state → components → page → wiring → tests → mark `[X]`.
-3. Per-story checkpoint: formatter on changed paths, analyzer, tests for the module (commands from the profile). Fix before the next story.
-4. `code-reviewer` on the story diff; fix findings until no CRITICAL/HIGH.
+3. Per-story checkpoint: formatter on changed paths, analyzer, tests for the module (commands from the profile). Fix before the next story — at most **3 fix attempts** per failing check, then stop and escalate (R14).
+4. `code-reviewer` on the story diff; fix CRITICAL/HIGH findings (R14 limits; MEDIUM/LOW are listed, not looped on).
 5. Self-check the story against §5 DoD *Project rules* and *Quality*.
 6. Implementer returns R5 decisions to the orchestrator, which asks the user — neither decides.
 7. `context-registrar` runs the Context Registry guide (per story).
@@ -379,7 +380,7 @@ Every phase's *Context Registry* step is executed by `context-registrar` from th
 3. Run each acceptance scenario and `quickstart.md` step; use MCP/simulator where available.
 4. Fill the profile's UI matrix (e.g. Light/Dark × LTR/RTL) plus offline, empty, error/retry, permission denied, small width, large text — mark each cell *verified* or *not verified*.
 5. Write `verification.md`; list on-device-only items as **pending device QA**.
-6. `final-auditor` checks evidence vs claims; fix and re-verify until `PASS`.
+6. `final-auditor` checks evidence vs claims; fix and re-verify (R14 limits; re-verify only the failed items).
 7. **User checkpoint:** orchestrator presents results + pending QA; wait for approval.
 8. `context-registrar` runs the Context Registry guide from the author's proposed entries.
 
@@ -477,4 +478,4 @@ All rows are written by `context-registrar` only (R11).
 |---|---|---|---|
 | Q1 | No dedicated agent for iOS (Swift), React Native, or web front-end stacks | missing role | Add `ios-specialist` / `react-specialist` agents when needed; until then the user names which agent to use |
 | Q3 | Feature spec folder number is assigned in Phase 02, after the work item exists | by design | Work item §1 *Related* gets the spec folder + branch in Phase 02 |
-| Q2 | Project Profile has no producer yet | missing workflow | Build the *Project Discovery* workflow; until then the user provides `specs/project_profile.md` (fields listed in `Phases Guides/Phase_01_Intake/context_injection.md` §2 C1) |
+| Q2 | Profile is short; detailed lists live in `specs/project_facts.md` | by design | Agents read the profile, then the facts file only when they need a version or list |
