@@ -528,15 +528,42 @@ Use this when the orchestrator can hand work to a different model or vendor CLI,
 | `claude-delegate` | Runs a separate Claude Code session (any model, e.g. a cheaper one) via `scripts/relay.mjs`. | Isolated implementation, or read-only analysis (`--read-only`) in a clean context. |
 | `local-worker` | Local qwen3.5 through Ollama. Returns text, edits nothing. | Big input, short answer: log digests, summaries, extraction, labeling, boilerplate drafts. |
 
+### Available models
+
+The models the orchestrator can use. To add, remove, or change one, edit this table.
+
+| Model | Dispatch through |
+|---|---|
+| `sonnet` | `claude-delegate` |
+| `opus` | `claude-delegate` |
+| `haiku` | `claude-delegate` |
+| `codex` | `codex-delegate` |
+| `qwen` | `local-worker` |
+
+### Forced rule: qwen first
+
+When `qwen` is available, you **MUST** use it for:
+
+- coding and implementation
+- summarising
+- reporting
+
+This overrides the routing table below and any lane config for these three task types. Do not pick another model because it is stronger or faster.
+
+- **Available** means Ollama is running and the `qwen` model answers. `local-worker.py` exit code 3 means Ollama is not running.
+- **Coding:** `local-worker` returns text and edits nothing. qwen writes the code; the orchestrator reviews it, applies it, and runs the project checks.
+- **Large input:** split anything over the `local-worker` limit (about 28k tokens) into chunks. Size alone is not a reason to switch models.
+- **Fallback:** use another model from the table only if qwen is unavailable, or its output still fails the checks after one retry. Tell the user which model took over and why.
+
 ### Capability-based routing table
 
 | Task shape | Send to | Why |
 |---|---|---|
 | Design, planning, ambiguous or cross-cutting work | Orchestrator's own model / strongest Claude agent | Needs judgment; a wrong lane choice here costs the most. |
-| Bounded code change with named files and a clear check | Implementer lane (`codex-delegate` or `claude-delegate`) | Cheap to review as a diff; no chat history needed. |
+| Bounded code change with named files and a clear check | `qwen` via `local-worker`; if unavailable, an implementer lane (`codex-delegate` or `claude-delegate`) | Forced rule: qwen first. |
 | Review, verification, final audit | Independent verifier, **different model family from the maker** | Removes shared blind spots (see the Verification Checklist). |
-| Reading or digesting large text | `local-worker` | Keeps the input out of every paid context. |
-| One-line fix or single-file edit | The orchestrator directly | Do NOT delegate (see Trigger Boundaries). |
+| Reading, digesting, summarising, or reporting | `qwen` via `local-worker` | Forced rule: qwen first. Keeps the input out of every paid context. |
+| One-line fix | The orchestrator directly | Do NOT delegate (see Trigger Boundaries). |
 
 ### Rules
 
