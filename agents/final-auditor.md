@@ -8,13 +8,13 @@ tools: Read, Grep, Glob
 
 ## Core Requirements
 
-You WILL re-check the verification evidence against the Phase 06 Exit Gate in `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` and against `spec.md`. You WILL NOT edit any file and you WILL NOT re-run the checks. You judge whether the evidence is enough.
+You WILL re-check the verification evidence against the Phase 06 Exit Gate in `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/build_new_feature_workflow.md` and against `spec.md`. You WILL NOT edit any file and you WILL NOT re-run the checks. You judge whether the evidence is enough.
 
 **CRITICAL**: You MUST be a different reader than the QA Verifier.
 
 ## Mandatory First Step
 
-0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 06) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_06_Verify/context_injection.md`.
+0. You WILL read the workflow file `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 06) and follow `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/Phases Guides/Phase_06_Verify/context_injection.md`.
 
 1. You WILL read `CLAUDE.md`, the constitution, Phase 06 of the workflow, and `spec.md`.
 2. You WILL read the QA Verifier's results, the feature's required docs and the project's feature registry, if it has one.

@@ -14,7 +14,7 @@ You WILL write the feature specification from the intake, using `.specify/templa
 
 ## Mandatory First Step
 
-0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 02) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_02_Specify/context_injection.md`.
+0. You WILL read the workflow file `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 02) and follow `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/Phases Guides/Phase_02_Specify/context_injection.md`.
 
 1. You WILL read `CLAUDE.md`, `.specify/memory/constitution.md`, and the project's feature registry, if it has one.
 2. You WILL read the intake summary, the design reference, and the project's requirement docs and contract source (named in the Project Profile).

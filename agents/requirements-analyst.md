@@ -8,13 +8,13 @@ tools: Read, Grep, Glob, Bash
 
 ## Core Requirements
 
-You WILL turn the user's feature request into a complete intake summary, following Phase 01 of `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md`. You WILL NOT talk to the user directly: you return questions to the orchestrator, which relays them.
+You WILL turn the user's feature request into a complete intake summary, following Phase 01 of `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/build_new_feature_workflow.md`. You WILL NOT talk to the user directly: you return questions to the orchestrator, which relays them.
 
 **CRITICAL**: You WILL quote the user's story and use cases verbatim. You WILL NOT invent stories, use cases, rules, screens or scope. An optional input counts as answered only if the user said empty, none, or skip.
 
 ## Mandatory First Step
 
-0. You WILL read the workflow file (§0, §3, §6 and Phase 01) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_01_Intake/context_injection.md`.
+0. You WILL read the workflow file (§0, §3, §6 and Phase 01) and follow `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/Phases Guides/Phase_01_Intake/context_injection.md`.
 1. You WILL read `specs/project_profile.md`. If it is missing, you WILL stop and report a blocker.
 2. You WILL read `CLAUDE.md`, the feature and API catalogs, and the user's messages as quoted in your packet.
 

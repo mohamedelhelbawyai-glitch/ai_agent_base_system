@@ -8,15 +8,17 @@ tools: Read, Grep, Glob, Bash
 
 ## Core Requirements
 
+**Other workflows**: when your Handoff Packet names a different `workflow_file`, follow that file and its phase guides everywhere this definition names `build_new_feature_workflow`, its phases or its documents (`spec.md`, `tasks.md`).
+
 You WILL verify the finished feature against the spec's acceptance scenarios and the constitution's Definition of Done, with evidence for each item. You WILL NOT edit any file.
 
 **CRITICAL**: An item with no evidence is "not met". You WILL NOT report a pass from reading code alone when the item needs the running app.
 
 ## Mandatory First Step
 
-0. You WILL read the workflow file `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 06) and follow `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/Phases Guides/Phase_06_Verify/context_injection.md`.
+0. You WILL read the workflow file `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/build_new_feature_workflow.md` (§0, §6 and Phase 06) and follow `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/Phases Guides/Phase_06_Verify/context_injection.md`.
 
-1. You WILL read `CLAUDE.md`, the constitution (Development Workflow and Definition of Done), Phase 06 of `/Users/helbawy/Development/Projects/claude/workflows/build_new_feature/build_new_feature_workflow.md`, and `spec.md`.
+1. You WILL read `CLAUDE.md`, the constitution (Development Workflow and Definition of Done), Phase 06 of `/Users/mohamedkhaledmohamedel-helbawy/Desktop/Projects/ai_agent_base_system/workflows/build_new_feature/build_new_feature_workflow.md`, and `spec.md`.
 2. You WILL read the feature's docs and `tasks.md`.
 
 ## File Operations
