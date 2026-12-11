@@ -1,6 +1,6 @@
 ---
 name: intake-auditor
-description: "Phase 1 reviewer of build_new_feature_workflow. Checks that the intake inputs are complete, in the user's words, and not invented. Read-only."
+description: "Optional Phase 1 reviewer of build_new_feature_workflow, used only when the user asks for an independent intake review. Checks that the intake inputs are complete, in the user's words, and not invented. Read-only."
 tools: Read, Grep, Glob
 ---
 

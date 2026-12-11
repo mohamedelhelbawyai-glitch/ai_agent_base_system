@@ -38,14 +38,14 @@ A SaaS productivity app may be L1. A consumer bank is L2 + R. Document which pro
 
 | MASVS group | Map to skill |
 | ----------- | ------------ |
-| STORAGE | [secure-storage](../../storage/secure-storage/SKILL.md), [keystore-keychain](../../storage/keystore-keychain/SKILL.md), [encrypted-databases](../../storage/encrypted-databases/SKILL.md) |
-| CRYPTO | [keystore-keychain](../../storage/keystore-keychain/SKILL.md) |
-| AUTH | [oauth-mobile](../../auth/oauth-mobile/SKILL.md), [token-storage](../../auth/token-storage/SKILL.md), [biometric-auth](../../auth/biometric-auth/SKILL.md), [mfa-on-mobile](../../auth/mfa-on-mobile/SKILL.md) |
-| NETWORK | [tls-pinning](../../network/tls-pinning/SKILL.md), [mitm-prevention](../../network/mitm-prevention/SKILL.md), [api-abuse-protection](../../network/api-abuse-protection/SKILL.md) |
-| PLATFORM | [mitm-prevention](../../network/mitm-prevention/SKILL.md) (WebView / deep links), [secrets-management](../../secrets/secrets-management/SKILL.md) |
-| CODE | [code-obfuscation](../../code/code-obfuscation/SKILL.md), [dependency-scanning](../dependency-scanning/SKILL.md) |
-| RESILIENCE | [anti-tampering](../../code/anti-tampering/SKILL.md), [root-jailbreak-detection](../../code/root-jailbreak-detection/SKILL.md) |
-| PRIVACY | [privacy-by-design](../../privacy/privacy-by-design/SKILL.md), [consent-management](../../privacy/consent-management/SKILL.md), [gdpr-mobile](../../compliance/gdpr-mobile/SKILL.md) |
+| STORAGE | [secure-storage](../secure-storage/SKILL.md), [keystore-keychain](../keystore-keychain/SKILL.md), [encrypted-databases](../encrypted-databases/SKILL.md) |
+| CRYPTO | [keystore-keychain](../keystore-keychain/SKILL.md) |
+| AUTH | [oauth-mobile](../oauth-mobile/SKILL.md), [token-storage](../token-storage/SKILL.md), [biometric-auth](../biometric-auth/SKILL.md), [mfa-on-mobile](../mfa-on-mobile/SKILL.md) |
+| NETWORK | [tls-pinning](../tls-pinning/SKILL.md), [mitm-prevention](../mitm-prevention/SKILL.md), [api-abuse-protection](../api-abuse-protection/SKILL.md) |
+| PLATFORM | [mitm-prevention](../mitm-prevention/SKILL.md) (WebView / deep links), [secrets-management](../secrets-management/SKILL.md) |
+| CODE | [code-obfuscation](../code-obfuscation/SKILL.md), [dependency-scanning](../dependency-scanning/SKILL.md) |
+| RESILIENCE | [anti-tampering](../anti-tampering/SKILL.md), [root-jailbreak-detection](../root-jailbreak-detection/SKILL.md) |
+| PRIVACY | [privacy-by-design](../privacy-by-design/SKILL.md), [consent-management](../consent-management/SKILL.md), [gdpr-mobile](../gdpr-mobile/SKILL.md) |
 
 ### 4. Practical Verification — Quick Wins
 

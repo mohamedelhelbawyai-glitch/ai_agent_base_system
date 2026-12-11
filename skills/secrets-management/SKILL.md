@@ -86,7 +86,7 @@ are convenient but **not secure**. The value ends up in plaintext in `strings.xm
 
 - Never inject a secret into a WebView via `loadUrl("javascript:...")` — it lives in the page's memory and can be exfiltrated.
 - Never expose a bridge method that returns a token without authentication.
-- For OAuth, always round-trip through the system browser ([oauth-mobile](../../auth/oauth-mobile/SKILL.md)).
+- For OAuth, always round-trip through the system browser ([oauth-mobile](../oauth-mobile/SKILL.md)).
 
 ### 8. Rotating a Leaked Secret
 

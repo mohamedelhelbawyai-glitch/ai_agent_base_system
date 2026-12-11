@@ -2,7 +2,7 @@
 
 > **Location in a project:** `specs/work_ledger/summary.md`
 > **Purpose:** Index of every agent task in this project. Read this first to find unfinished work and the next free id.
-> **Writer:** `context-registrar` in orchestrator mode; the single agent in solo mode. Update it in the **same step** as any work-item create or status change, so the two never disagree.
+> **Writer:** the orchestrator in orchestrator mode; the single agent in solo mode. Update it in the **same step** as any work-item create or status change, so the two never disagree.
 
 | Field | Value |
 |---|---|

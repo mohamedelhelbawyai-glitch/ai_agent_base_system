@@ -1,6 +1,6 @@
 # Context Registry — Phase 03 Plan
 
-> Record only facts produced or confirmed in this phase. Writer: the agent (solo) or `context-registrar` (orchestrator).
+> Record only facts produced or confirmed in this phase. Writer: the agent (solo) or the orchestrator (orchestrator mode), in one batch at phase exit.
 
 ## 1. What to Register
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | G1 | Work item | `specs/work_ledger/work_items/` | §4 phase row and resume point, §5 context and artifacts, §6 decisions, §7 blockers |
 | G2 | Ledger summary | `specs/work_ledger/summary.md` | status, current step, updated |
-| G3 | Feature catalog | `specs/feature_catalog.json` | `status: in_progress` |
+| G3 | Feature catalog | — | not written now; in-progress status lives in `summary.md`, the catalog is updated in Phase 06 |
 
 ## 2. How to Write
 1. Read the file first; update by stable id, never duplicate.

@@ -17,7 +17,7 @@
 2. Keep entries short and linkable (paths, ids) — the registry points to artifacts, it does not copy them.
 3. Bump `updatedAt` / version fields where the template has them.
 4. JSON registries must stay valid (parse after writing).
-5. In orchestrator mode, only the orchestrator writes shared registries (catalogs); sub-agents return the proposed entry in their reply.
+5. Write the work item and ledger summary in one batch at phase exit (orchestrator mode: the orchestrator writes them). Shared registries (catalogs, feature context, memory) are **proposed** here: store the entry in the work item §8 *Proposed registry entries*; it is written once, in the final Handoff phase. Sub-agents return proposed entries in their reply.
 
 ## 3. Verification
 - [ ] Every row in §1 written or marked N/A with reason

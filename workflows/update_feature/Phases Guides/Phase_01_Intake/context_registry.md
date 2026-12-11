@@ -1,6 +1,6 @@
 # Context Registry — Phase 01 Intake
 
-> Record only facts produced or confirmed in this phase. Writer: the agent (solo) or `context-registrar` (orchestrator).
+> Record only facts produced or confirmed in this phase. Writer: the agent (solo) or the orchestrator (orchestrator mode), in one batch at phase exit.
 
 ## 1. What to Register
 

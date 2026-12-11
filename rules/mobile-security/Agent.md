@@ -1,3 +1,20 @@
+---
+paths:
+  - "**/pubspec.yaml"
+  - "**/*.dart"
+  - "**/android/**"
+  - "**/ios/**"
+  - "**/*.kt"
+  - "**/*.kts"
+  - "**/*.swift"
+  - "**/AndroidManifest.xml"
+  - "**/Info.plist"
+  - "**/Podfile"
+  - "**/Package.swift"
+  - "**/app.json"
+  - "**/metro.config.js"
+---
+
 # AGENTS Guidelines for This Repository
 
 This repository contains a mobile application with a non-trivial security posture (iOS, Android, Flutter, and/or React Native). When working on the project interactively with an AI coding agent, please follow the guidelines below so the agent makes choices that are secure by default and align with OWASP MASVS.
@@ -66,19 +83,21 @@ All code changes should preserve or improve the project's standing against OWASP
 
 ## 10. Useful Agent Skills Recap
 
-| Skill Folder    | Purpose                                                    |
-| --------------- | ---------------------------------------------------------- |
-| `storage/`      | Keystore / Keychain, encrypted prefs, SQLCipher.           |
-| `auth/`         | OAuth + PKCE, biometric auth, MFA, token handling.         |
-| `network/`      | TLS pinning, App Attest / Play Integrity, MITM posture.    |
-| `code/`         | Obfuscation, anti-tampering, root / jailbreak detection.   |
-| `secrets/`      | No-secrets-in-client policy, build-time secret scanning.   |
-| `privacy/`      | Privacy-by-design, ATT / UMP consent flows.                |
-| `vuln/`         | MASVS alignment, dependency scanning.                      |
-| `compliance/`   | GDPR / CCPA on mobile, DSAR and deletion.                  |
+The skills live in `skills/<name>/` (installed to `.claude/skills/`) and load only when a task needs them.
+
+| Area | Skills | Purpose |
+| ---- | ------ | ------- |
+| Storage | `secure-storage`, `keystore-keychain`, `encrypted-databases` | Keystore / Keychain, encrypted prefs, SQLCipher. |
+| Auth | `oauth-mobile`, `token-storage`, `biometric-auth`, `mfa-on-mobile` | OAuth + PKCE, biometric auth, MFA, token handling. |
+| Network | `tls-pinning`, `api-abuse-protection`, `mitm-prevention` | TLS pinning, App Attest / Play Integrity, MITM posture. |
+| Code | `code-obfuscation`, `anti-tampering`, `root-jailbreak-detection` | Obfuscation, anti-tampering, root / jailbreak detection. |
+| Secrets | `secrets-management`, `build-time-secrets` | No-secrets-in-client policy, build-time secret scanning. |
+| Privacy | `privacy-by-design`, `consent-management` | Privacy-by-design, ATT / UMP consent flows. |
+| Vulnerabilities | `mobile-owasp-masvs`, `dependency-scanning` | MASVS alignment, dependency scanning. |
+| Compliance | `gdpr-mobile` | GDPR / CCPA on mobile, DSAR and deletion. |
 
 ---
 
-Following these practices keeps the agent-assisted development workflow aligned with a realistic, defensible mobile security posture. When in doubt, always refer to the specific agent skills provided in `.github/skills/`.
+Following these practices keeps the agent-assisted development workflow aligned with a realistic, defensible mobile security posture. When in doubt, load the matching skill from the table above.
 
 *Note to developers: Update this file whenever the threat model, platform baseline, or compliance posture changes so AI agents stay aligned with reality.*

@@ -3,7 +3,7 @@
 > Load in order. A missing **Must** item → blocker, not a guess.
 
 ## 1. Role Bootstrap
-- Author: `<claude>/agents/requirements-analyst.md` · Reviewer: `<claude>/agents/intake-auditor.md`
+- Author: `<claude>/agents/requirements-analyst.md` · Reviewer: none; the orchestrator checks the Exit Gate (`<claude>/agents/intake-auditor.md` only if the user asks for it)
 - Skill (optional): `brainstorming` — only to structure questions.
 
 ## 2. What to Load
@@ -25,7 +25,7 @@
 
 ## 4. How to Inject
 **Solo:** load C1–C8; write a 5–10 line Context Brief before Step 3.
-**Orchestrator:** the orchestrator checks C1 exists, then sends `requirements-analyst` the Handoff Packet: C1, C4–C8 paths and the user's messages **quoted verbatim** (C3). It does not summarise or interpret the request. `intake-auditor` gets the intake summary, C1, C5 and the same verbatim messages.
+**Orchestrator:** the orchestrator checks C1 exists, then sends `requirements-analyst` the Handoff Packet: C1, C4–C8 paths and the user's messages **quoted verbatim** (C3). It does not summarise or interpret the request. If the user asked for `intake-auditor`, it gets the intake summary, C1, C5 and the same verbatim messages.
 
 ## 5. Readiness Check
 - [ ] Every loaded source reported for the work item §5

@@ -76,7 +76,7 @@ Never set `NSAllowsArbitraryLoads=true` globally. App Review increasingly reject
 ### 3. User-Installed CAs
 
 - Android 7+ (API 24): apps do **not** trust user CAs unless the manifest opts in. Good default — leave it.
-- iOS: user/profile-installed CAs **are** trusted by default. Pinning is the mitigation (see [tls-pinning](../../network/tls-pinning/SKILL.md)).
+- iOS: user/profile-installed CAs **are** trusted by default. Pinning is the mitigation (see [tls-pinning](../tls-pinning/SKILL.md)).
 - Neither platform can fully block a rooted / jailbroken device from MITMing your traffic. Layer attestation ([api-abuse-protection](../api-abuse-protection/SKILL.md)).
 
 ### 4. Detecting MITM in Production

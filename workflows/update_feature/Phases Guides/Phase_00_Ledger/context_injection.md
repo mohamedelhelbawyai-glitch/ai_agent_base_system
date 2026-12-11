@@ -3,7 +3,7 @@
 > Load in this order. A missing **Must** item is a blocker; do not guess.
 
 ## 1. Role Bootstrap
-- Agent file: `agents/context-registrar.md` (solo: adopt it; orchestrator: it is the sub-agent).
+- Role: the orchestrator (solo: you). No sub-agent; this phase is bookkeeping.
 - Skills: — — read after the context below.
 
 ## 2. What to Load

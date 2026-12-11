@@ -3,8 +3,8 @@
 > Inject **per user story**, not once for the whole feature — keeps the context small and current.
 
 ## 1. Role Bootstrap
-- Implementer: the stack expert named in the Profile (Flutter → `<claude>/agents/flutter-expert.md`; Kotlin → `kotlin-specialist`; Node → `node-specialist`).
-- Reviewer: `<claude>/agents/code-reviewer.md`.
+- Implementer: orchestrator mode → the `codex` / `agy` implementer lane from the `delegate-setup` config (see the workflow's *Implementer selection*); solo mode or fallback → the stack expert named in the Profile (Flutter → `<claude>/agents/flutter-expert.md`; Kotlin → `kotlin-specialist`; Node → `node-specialist`).
+- Reviewer: `<claude>/agents/code-reviewer.md`, once on the whole feature diff.
 - Skills: `speckit-implement` + only the stack skills the Profile allows, loaded when the task needs them (see the Phase 05 skills list). Profile "not applicable" skills are forbidden.
 
 ## 2. What to Load
@@ -28,7 +28,7 @@
 
 ## 4. How to Inject
 **Solo:** Brief per story: tasks, files, sibling to mirror, forbidden patterns, checks to run.
-**Orchestrator:** one sub-agent call per story (or per task group). Packet: C4–C9 paths + Brief incl. profile commands and forbidden list. `code-reviewer` gets the diff + C1, C3, C5.
+**Orchestrator:** one lane run per story (or per task group), each approved by the user. The lane CLI never sees this conversation, so the brief must stand alone: goal, C4–C9 paths, the sibling to mirror, the profile's commands and forbidden list, `writeAllowlist`, acceptance command (see the delegate skill's `references/writing-the-brief.md`). After the last story, `code-reviewer` gets the feature diff + C1, C3, C5.
 
 ## 5. Readiness Check
 - [ ] Every loaded source reported for the work item §5

@@ -1,6 +1,6 @@
 # Context Registry — Phase 06 Handoff
 
-> Record only facts produced or confirmed in this phase. Writer: the agent (solo) or `context-registrar` (orchestrator).
+> Record only facts produced or confirmed in this phase. Writer: the agent (solo) or `context-registrar` (orchestrator), once, in this Handoff phase.
 
 ## 1. What to Register
 

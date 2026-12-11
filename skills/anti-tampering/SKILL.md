@@ -104,7 +104,7 @@ Signals to combine (none are definitive):
 - Sensor availability and realism (a perfect, unchanging accelerometer reading screams emulator).
 - iOS: simulator-only paths under `/Applications/Xcode.app/`.
 
-Prefer Play Integrity (`deviceRecognitionVerdict`) / App Attest — they already do this with better fidelity. See [api-abuse-protection](../../network/api-abuse-protection/SKILL.md).
+Prefer Play Integrity (`deviceRecognitionVerdict`) / App Attest — they already do this with better fidelity. See [api-abuse-protection](../api-abuse-protection/SKILL.md).
 
 ### 7. Server-Side Is Where It Matters
 

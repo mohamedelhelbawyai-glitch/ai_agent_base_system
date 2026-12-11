@@ -1,7 +1,7 @@
 # Context Injection — Phase 04 Tasks
 
 ## 1. Role Bootstrap
-- Author: `<claude>/agents/task-planner.md` · Reviewer: `<claude>/agents/coverage-reviewer.md`
+- Author: `<claude>/agents/task-planner.md` · Reviewer: none; `speckit-analyze` + the orchestrator's Exit Gate check (`<claude>/agents/coverage-reviewer.md` only without Spec Kit, or if the user asks for it)
 - Skills: `speckit-tasks`, then `speckit-analyze`.
 
 ## 2. What to Load

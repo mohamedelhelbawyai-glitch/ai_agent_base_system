@@ -1,6 +1,19 @@
 ---
 description: Global rule for any mobile project (Flutter, React Native, native Android/iOS, KMP). Forces the AI to discover and respect the project's README, packages, tools, structure, framework version, configs, and OS configs before changing anything.
-alwaysApply: true
+paths:
+  - "**/pubspec.yaml"
+  - "**/*.dart"
+  - "**/android/**"
+  - "**/ios/**"
+  - "**/*.kt"
+  - "**/*.kts"
+  - "**/*.swift"
+  - "**/AndroidManifest.xml"
+  - "**/Info.plist"
+  - "**/Podfile"
+  - "**/Package.swift"
+  - "**/app.json"
+  - "**/metro.config.js"
 ---
 
 # Mobile Project Awareness Rule (Global)
@@ -38,7 +51,9 @@ Read these, in order, **before** making any change. Skip an item only if it does
 | 9 | Android config files (see §6) | Only when the change touches native/Android-relevant things. |
 | 10 | iOS config files (see §7) | Same triggers as Android. |
 
-Then **start your reply with this block** (fill it with real values, no placeholders):
+**Reuse the Project Profile.** If `specs/project_profile.md` exists (made by the Project Discovery workflow), read it instead of items 1, 3, 5, 6, 7, 9 and 10. Open the original files only for facts the profile lacks, for a file the change will edit, or when the profile looks stale (it disagrees with a file you opened).
+
+Then **start your reply with this block** (fill it with real values, no placeholders). Write it **once per task**, in the main session. A sub-agent receives it in its handoff brief and does not run the gate again or repeat the block.
 
 ```
 CONTEXT CHECK

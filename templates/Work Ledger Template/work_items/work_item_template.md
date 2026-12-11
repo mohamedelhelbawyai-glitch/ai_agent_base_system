@@ -2,7 +2,7 @@
 
 > **Location in a project:** `specs/work_ledger/work_items/WI-0000-[slug].md` (`slug` = kebab-case task name, ≤ 5 words)
 > **Purpose:** The ledger entry for one agent task: what was asked, where it stands, what context was used, and every decision made. An agent that finds this item unfinished resumes from **§4 Progress → Resume point**.
-> **Writer:** `context-registrar` in orchestrator mode; the single agent in solo mode. Other agents propose entries in their replies. Never delete history: append, and mark superseded entries instead of editing them away.
+> **Writer:** the orchestrator in orchestrator mode; the single agent in solo mode. Other agents propose entries in their replies. Never delete history: append, and mark superseded entries instead of editing them away.
 
 ## 1. Identity
 
@@ -82,3 +82,5 @@ Answers, approvals, rejections and choices made by the user.
 ## 8. Workflow Notes *(optional)*
 
 Workflow-specific content the workflow file asks to keep here (e.g. intake summary, coverage matrix, verification summary). Use one sub-heading per item.
+
+Keep a *Proposed registry entries* sub-heading for entries the phases propose for shared registries (feature catalog, API catalog, feature context, project memory). They are written in the Handoff phase, then marked `written` here.

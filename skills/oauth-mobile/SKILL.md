@@ -108,7 +108,7 @@ currentAuthFlow = OIDAuthState.authState(byPresenting: request, presenting: vc) 
 ### 7. Post-Login Hygiene
 
 - Validate `id_token` signature and `aud`, `iss`, `exp`, `nonce`.
-- Persist the **refresh token** in Keystore / Keychain (see [token-storage](../auth/token-storage/SKILL.md)).
+- Persist the **refresh token** in Keystore / Keychain (see [token-storage](../token-storage/SKILL.md)).
 - Support `end_session_endpoint` on logout to revoke the server session, not just drop local tokens.
 
 ## Checklist

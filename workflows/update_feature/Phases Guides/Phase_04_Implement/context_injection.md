@@ -3,7 +3,7 @@
 > Load in this order. A missing **Must** item is a blocker; do not guess.
 
 ## 1. Role Bootstrap
-- Agent file: `agents/<stack expert>.md` (solo: adopt it; orchestrator: it is the sub-agent).
+- Implementer: orchestrator mode → the `codex` / `agy` implementer lane (§8 *Implementer*); solo or fallback → `agents/<stack expert>.md` (solo: adopt it).
 - Skills: stack skills allowed by the profile; `dart-run-static-analysis` or equivalent — read after the context below.
 
 ## 2. What to Load
@@ -22,7 +22,7 @@
 
 ## 4. How to Inject
 - **Solo:** read the items, then keep a brief of at most 10 lines: goal, facts, constraints, open questions.
-- **Orchestrator:** pass the Handoff Packet (§9), paths (with line ranges where possible) and the brief. Never paste whole files.
+- **Orchestrator:** the lane CLI never sees this conversation, so the brief must stand alone: goal, tasks, paths (with line ranges where possible), `writeAllowlist`, profile commands, acceptance command. Never paste whole files.
 
 ## 5. Readiness Check
 - [ ] All **Must** items loaded and noted for the work item §5

@@ -1,6 +1,6 @@
 # Context Registry — Phase 00 Ledger
 
-> Written by `context-registrar`.
+> Written by the orchestrator (solo: you). No sub-agent.
 
 | # | Registry | Path | Action | Template | Fields | Trigger |
 |---|---|---|---|---|---|---|

@@ -1,6 +1,6 @@
 ---
 name: coverage-reviewer
-description: "Phase 4 reviewer of build_new_feature_workflow. Cross-checks spec.md, plan.md and tasks.md for gaps and contradictions. Replaces speckit-analyze in the shorter cycle. Read-only."
+description: "Optional Phase 4 reviewer of build_new_feature_workflow, used when the project has no Spec Kit or the user asks for it. Cross-checks spec.md, plan.md and tasks.md for gaps and contradictions. Replaces speckit-analyze in the shorter cycle. Read-only."
 tools: Read, Grep, Glob
 ---
 

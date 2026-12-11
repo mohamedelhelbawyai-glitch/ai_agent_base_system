@@ -10,7 +10,7 @@
 | C0 | Work item | `specs/work_ledger/work_items/WI-####-<slug>.md` | Must | all sections — to close it |
 | C1 | DoD + Phase 07 | `../../build_new_feature_workflow.md` §5, Phase 07 | Must | final check |
 | C2 | Work item + verification | `specs/work_ledger/work_items/WI-####-<slug>.md`, `verification.md` | Must | report content |
-| C3 | Registries | `feature_context.md`, `specs/feature_catalog.json`, `specs/api_catalog.json` | Must | final update |
+| C3 | Registries | work item §8 *Proposed registry entries*; existing `specs/feature_catalog.json`, `specs/api_catalog.json` | Must | write them |
 | C4 | Project memory + mistakes log template | paths from the Project Profile | Must (if exist) | memory update |
 | C5 | Git history style | `git log --oneline -10` | Should (if committing) | message style |
 

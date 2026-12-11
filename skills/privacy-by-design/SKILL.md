@@ -100,7 +100,7 @@ Timber.d("Loaded profile uid=${profile.id.hashPrefix(8)}")
 
 ### 9. Data Export and Deletion
 
-Shipping a feature → shipping an export path and a delete path. Build them alongside, not after launch. See [gdpr-mobile](../../compliance/gdpr-mobile/SKILL.md).
+Shipping a feature → shipping an export path and a delete path. Build them alongside, not after launch. See [gdpr-mobile](../gdpr-mobile/SKILL.md).
 
 ## Checklist
 

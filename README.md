@@ -18,7 +18,7 @@ A reusable AI work environment for [Claude Code](https://claude.com/claude-code)
 |---|---|---|
 | `agents` | `agents/` | Role-based sub-agents (one `.md` per role): authors, reviewers, stack experts, the registrar |
 | `skills` | `skills/` | Skills the agents and workflows call (Spec Kit steps, code review, API design, …) |
-| `rules` | `rules/` | Global rules, e.g. the mobile-project awareness gate and clean-code rules |
+| `rules` | `rules/` | Global rules, e.g. the mobile-project awareness gate and clean-code rules. The mobile rules carry `paths:` frontmatter, so they load only in mobile projects; the mobile-security guides are skills in `skills/` |
 | `templates` | `templates/` | Templates for workflows, the work ledger, the project profile, feature/API catalogs, READMEs |
 | `workflows` | `workflows/` | Step-by-step workflows that guide the agents (see below) |
 
@@ -202,8 +202,8 @@ Source precedence: `--source` → `AI_ENV_SOURCE` → the URL recorded in the ma
 3. **Build features** with `build_new_feature`: *"Follow .claude/workflows/build_new_feature/build_new_feature_workflow.md to build <feature>."* The workflow:
    - requires the project profile;
    - opens a **work item** in `specs/work_ledger/` (a ledger of every task: progress, context used, agent and user decisions, resume point, so unfinished work can be resumed);
-   - runs the phases with a reviewer for each authored artifact; you approve at three checkpoints (spec, plan, verification); review loops are capped at two rounds.
-4. **Run modes:** *solo* (one agent plays each role in turn) or *orchestrator* (the main session only coordinates; each role is a sub-agent). The orchestrator never writes files; `context-registrar` owns the ledger and catalogs.
+   - runs the phases with a reviewer for the spec, plan, code and verification (intake and tasks are checked against their exit gates); you approve at three checkpoints (spec, plan, verification); review loops are capped at two rounds.
+4. **Run modes:** *solo* (the default: one agent plays each role in turn) or *orchestrator*, only on request (the main session only coordinates; each role is a sub-agent, and every spawn needs your approval). In orchestrator mode the implementation phase goes to the `codex` / `agy` implementer lanes to save Claude tokens. The orchestrator writes only the work ledger; `context-registrar` writes the catalogs, feature context and memory once, in the Handoff phase.
 
 Files the workflows create in your project live under `specs/` (`work_ledger/`, `project_profile.md`, `project_facts.md`, feature folders and catalogs).
 

@@ -9,10 +9,10 @@
 └── work_items/
     └── WI-0001-<slug>.md           ← from work_items/work_item_template.md
 ```
-Missing folder → create it from these templates (orchestrator mode: `context-registrar` creates it).
+Missing folder → create it from these templates (orchestrator mode: the orchestrator creates it).
 
 ## Who writes
-- **Orchestrator mode:** only `context-registrar`. The orchestrator tells it what happened (phase result, verdict, user answer); other agents return proposed context and decisions in their replies.
+- **Orchestrator mode:** the orchestrator writes the work item and `summary.md`, in one batch at the end of each phase (a blocker or a user decision immediately). Other agents return proposed context and decisions in their replies. Proposed entries for shared registries (catalogs, feature context, memory) wait in the work item §8 until the Handoff phase, where `context-registrar` writes them.
 - **Solo mode:** the single agent doing the task.
 
 ## Lifecycle
